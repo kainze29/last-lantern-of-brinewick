@@ -520,6 +520,12 @@ window.addEventListener("keydown", (event) => {
     if (state.started) setPaused(!state.paused);
   } else if (event.key.toLowerCase() === "m") {
     document.getElementById("mute-button").click();
+  } else if (event.key.startsWith("Arrow") && state.started && !state.paused && !dialogueIsOpen()) {
+    const stride = 130;
+    const dx = event.key === "ArrowLeft" ? -stride : event.key === "ArrowRight" ? stride : 0;
+    const dy = event.key === "ArrowUp" ? -26 : event.key === "ArrowDown" ? 26 : 0;
+    sendWrenTo(state.wren.x + dx, state.wren.y + dy, null);
+    event.preventDefault();
   }
 });
 
