@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Lantern of Brinewick</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="stage" aria-label="The Last Lantern of Brinewick, a point and click adventure">
+  <canvas id="scene-canvas" width="1280" height="720"></canvas>
+  <div id="hotspot-labels" aria-hidden="true"></div>
+  <div id="cursor-tag" aria-hidden="true"></div>
+
+  <header id="top-bar">
+    <div id="game-title">The Last Lantern of Brinewick</div>
+    <div id="objective" role="status">Light the harbour lamp before the mail boat arrives.</div>
+    <nav id="top-buttons" aria-label="Game options">
+      <button id="help-button" type="button">Help</button>
+      <button id="pause-button" type="button">Pause</button>
+      <button id="mute-button" type="button">Sound on</button>
+      <button id="restart-button" type="button">Restart</button>
+    </nav>
+  </header>
+
+  <section id="dialogue-panel" hidden aria-live="polite">
+    <div id="dialogue-speaker">Wren</div>
+    <p id="dialogue-text"></p>
+    <div id="dialogue-choices"></div>
+    <div id="dialogue-hint">Click or press Space to continue</div>
+  </section>
+
+  <section id="inventory-strip" aria-label="Inventory">
+    <div id="inventory-label">Pocket</div>
+    <div id="inventory-slots"></div>
+    <div id="selected-item-note">Click a thing in the scene. Hovering names what will answer.</div>
+  </section>
+
+  <section id="title-card">
+    <div class="card-inner">
+      <p class="card-kicker">A tiny harbour adventure</p>
+      <h1>The Last Lantern<br>of Brinewick</h1>
+      <p class="card-story">The storm took the harbour lamp an hour ago. The mail boat is coming through the rocks at dusk, and you are Wren, the keeper's kid, with wet socks and one job: get the light back.</p>
+      <button id="start-button" type="button">Start the evening</button>
+      <p class="card-controls">Mouse: hover to read, click to walk and use. Keys: Space talks, H help, P pause, M mute.</p>
+    </div>
+  </section>
+
+  <section id="help-card" hidden>
+    <div class="card-inner">
+      <h2>How to play</h2>
+      <p>Hover anything that glints, creaks or looks lonely. The tag at your cursor says what will happen. Click and Wren walks there and does it.</p>
+      <p>Things you pick up live in the pocket strip below. Select one, then click where it belongs, or just click the place and Wren will use the obvious thing.</p>
+      <p>People remember how you treated them. Old Tam especially.</p>
+      <button id="help-close-button" type="button">Back to the harbour</button>
+    </div>
+  </section>
+
+  <section id="pause-card" hidden>
+    <div class="card-inner">
+      <h2>Paused</h2>
+      <p>The tide waits. It is good at that.</p>
+      <button id="resume-button" type="button">Keep going</button>
+    </div>
+  </section>
+
+  <section id="ending-card" hidden>
+    <div class="card-inner">
+      <p class="card-kicker">The light is back</p>
+      <h2>The mail boat sees Brinewick</h2>
+      <p id="ending-text"></p>
+      <button id="play-again-button" type="button">Play the evening again</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

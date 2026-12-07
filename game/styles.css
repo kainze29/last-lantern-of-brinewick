@@ -1,0 +1,99 @@
+/* The Last Lantern of Brinewick: stage, dialogue, inventory and cards. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #171126; }
+body { font-family: Georgia, "Times New Roman", serif; color: #fff7e6; }
+#stage {
+  position: fixed; inset: 0; margin: auto;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden; background: #241a3d;
+  box-shadow: 0 0 80px rgba(0,0,0,.65);
+}
+#scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+#scene-canvas.hotspot-hover { cursor: pointer; }
+#hotspot-labels { position: absolute; inset: 0; pointer-events: none; }
+.hotspot-pin {
+  position: absolute; transform: translate(-50%, -130%);
+  padding: .28em .65em; border: 2px solid #ffe9a8; border-radius: 999px;
+  background: rgba(38, 22, 54, .88); color: #ffeec0;
+  font: 700 clamp(11px, 1.55vw, 19px)/1.1 Georgia, serif; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0,0,0,.45);
+}
+.hotspot-pin::after {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 9px; height: 9px;
+  background: #ffd75e; border: 2px solid #fff3c4; border-radius: 50%;
+  transform: translate(-50%, 7px); box-shadow: 0 0 12px #ffd75e;
+}
+#cursor-tag {
+  position: absolute; pointer-events: none; z-index: 30; display: none;
+  padding: .3em .7em; border-radius: 999px; border: 2px solid #ffe9a8;
+  background: rgba(38, 22, 54, .92); color: #ffeec0;
+  font: 700 clamp(12px, 1.6vw, 20px)/1.1 Georgia, serif; white-space: nowrap;
+}
+#top-bar {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 18px; padding: 10px 16px;
+  background: linear-gradient(rgba(20,12,38,.82), rgba(20,12,38,0));
+}
+#game-title { font-size: clamp(14px, 1.8vw, 23px); font-weight: 700; letter-spacing: .02em; text-shadow: 0 2px 8px #000; white-space: nowrap; }
+#objective { flex: 1; font-size: clamp(11px, 1.3vw, 16px); font-style: italic; color: #ffe3ae; text-shadow: 0 2px 8px #000; }
+#top-buttons { display: flex; gap: 8px; }
+button {
+  font: 700 clamp(12px, 1.35vw, 17px)/1 Georgia, serif; color: #2c1c10;
+  background: linear-gradient(#ffe9a8, #f2b84b); border: 2px solid #7a4b16;
+  border-radius: 999px; padding: .55em 1em; cursor: pointer;
+  box-shadow: 0 3px 0 #7a4b16, 0 6px 14px rgba(0,0,0,.35);
+}
+button:hover, button:focus-visible { filter: brightness(1.08); outline: 3px solid #fff3c4; outline-offset: 2px; }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a4b16; }
+#dialogue-panel {
+  position: absolute; z-index: 25; left: 22px; bottom: 112px;
+  width: min(700px, 72%); padding: 12px 22px 8px;
+  background: linear-gradient(rgba(43,27,66,.96), rgba(28,17,48,.96));
+  border: 3px solid #e8bd6a; border-radius: 20px;
+  box-shadow: 0 14px 40px rgba(0,0,0,.55); cursor: pointer;
+}
+#dialogue-speaker { color: #ffd75e; font-weight: 700; font-size: clamp(14px, 1.7vw, 21px); letter-spacing: .06em; text-transform: uppercase; }
+#dialogue-text { margin: 3px 0 5px; font-size: clamp(16px, 2vw, 25px); line-height: 1.28; }
+#dialogue-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+#dialogue-choices button { background: linear-gradient(#fff6dc, #ffd98a); }
+#dialogue-hint { text-align: right; color: #cdbce8; font-size: clamp(11px, 1.25vw, 15px); font-style: italic; }
+#inventory-strip {
+  position: absolute; z-index: 24; left: 0; right: 0; bottom: 0; height: 100px;
+  display: flex; align-items: center; gap: 14px; padding: 10px 18px;
+  background: linear-gradient(rgba(35,22,55,.92), rgba(18,11,34,.98));
+  border-top: 3px solid #e8bd6a;
+}
+#inventory-label { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ffd75e; font-size: clamp(12px, 1.4vw, 17px); }
+#inventory-slots { display: flex; gap: 10px; }
+.inventory-slot {
+  width: 68px; height: 68px; border-radius: 14px; position: relative;
+  border: 2px dashed rgba(255,233,168,.45); background: rgba(255,255,255,.06);
+  display: grid; place-items: center; padding: 5px;
+}
+.inventory-slot.filled { border-style: solid; border-color: #e8bd6a; background: radial-gradient(circle at 50% 35%, #5a3d7d, #2c1c48); cursor: pointer; }
+.inventory-slot.selected { outline: 3px solid #fff3c4; outline-offset: 2px; }
+.inventory-slot svg { width: 46px; height: 46px; }
+.inventory-slot .slot-name {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  background: #1c1134; border: 1px solid #e8bd6a; border-radius: 999px;
+  padding: 1px 8px; font-size: 12px; font-weight: 700; color: #ffeec0; white-space: nowrap;
+}
+#selected-item-note { flex: 1; color: #e6d9ff; font-style: italic; font-size: clamp(12px, 1.45vw, 18px); }
+#title-card, #help-card, #pause-card, #ending-card {
+  position: absolute; inset: 0; z-index: 40; display: grid; place-items: center;
+  background: radial-gradient(circle at 72% 30%, rgba(255,183,77,.20), rgba(16,9,32,.55) 62%);
+}
+#help-card, #pause-card, #ending-card { background: rgba(16,9,32,.62); }
+.card-inner {
+  width: min(640px, 86%); text-align: center; padding: 34px 44px;
+  background: linear-gradient(rgba(48,31,76,.96), rgba(27,17,50,.97));
+  border: 3px solid #e8bd6a; border-radius: 26px; box-shadow: 0 24px 70px rgba(0,0,0,.65);
+}
+.card-kicker { margin: 0; color: #ffd75e; letter-spacing: .22em; text-transform: uppercase; font-weight: 700; font-size: 14px; }
+.card-inner h1 { margin: 10px 0 14px; font-size: clamp(36px, 5.4vw, 64px); line-height: 1.02; }
+.card-inner h2 { margin: 4px 0 14px; font-size: clamp(28px, 4vw, 44px); }
+.card-inner p { font-size: clamp(15px, 1.8vw, 20px); line-height: 1.45; }
+.card-controls { color: #cdbce8; font-style: italic; }
+#start-button, #play-again-button { font-size: clamp(17px, 2vw, 23px); padding: .7em 1.5em; margin-top: 8px; }
+[hidden] { display: none !important; }
